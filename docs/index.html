@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Window Verdict — Replace, Repair, or Walk Away From the Quote</title>
+<meta name="description" content="Real heat-loss physics vs the window salesman's pitch: replace all, repair & seal, or replace only the failed units — priced honestly in NPV.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-32.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#0D0D0B">
+<style>
+:root{--bg:#0D0D0B;--surface:#161614;--text:#EFEAD8;--accent:#C9A227;--accent2:#6E5A1F;--muted:#a99f83;--bad:#d97a5a;--good:#9fc48a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+.eyebrow{letter-spacing:.35em;text-transform:uppercase;color:var(--accent);font-size:.72rem;text-align:center}
+h1{font-size:2.6rem;text-align:center;margin:.2em 0 .1em;line-height:1.05;font-weight:700}
+.sub{text-align:center;color:var(--muted);font-style:italic;max-width:680px;margin:0 auto 18px}
+.rule{border-top:3px double var(--accent);border-bottom:1px solid var(--accent2);height:5px;margin:16px 0}
+.card{background:var(--surface);border:1px solid var(--accent2);outline:3px double rgba(201,162,39,.25);outline-offset:-7px;padding:20px;margin:16px 0}
+h2{letter-spacing:.18em;text-transform:uppercase;font-size:1rem;color:var(--accent);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+label{font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block}
+input,select{width:100%;background:#0D0D0B;color:var(--text);border:1px solid var(--accent2);padding:9px;font-size:1rem;font-family:inherit;margin-top:4px}
+.hero-num{font-size:3.4rem;color:var(--accent);text-align:center;line-height:1;font-family:'Playfair Display',Georgia,serif}
+.seal{display:inline-block;border:3px double var(--accent);color:var(--accent);padding:10px 22px;font-size:1.3rem;letter-spacing:.15em;text-transform:uppercase;margin:10px auto}
+.center{text-align:center}.muted{color:var(--muted)} .small{font-size:.85rem}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{border-bottom:1px solid #2c2a20;padding:7px 6px;text-align:right}th{color:var(--accent);text-transform:uppercase;letter-spacing:.08em;font-size:.75rem}td:first-child,th:first-child{text-align:left}
+.bar{display:flex;height:22px;border:1px solid var(--accent2);overflow:hidden;margin:8px 0}.bar div{height:100%}
+button{background:var(--accent);color:#0D0D0B;border:none;padding:11px 18px;font-family:inherit;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;margin:4px 4px 4px 0}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.preset{font-size:.8rem;padding:7px 10px}
+.kv{display:flex;justify-content:space-between;border-bottom:1px dotted var(--accent2);padding:6px 0}
+.win{color:var(--good);font-weight:700}
+</style></head><body><div class="wrap">
+<div class="eyebrow">The Daily Verdict Series · № 81</div>
+<h1>The Window Verdict</h1>
+<p class="sub">The salesman says new windows “pay for themselves.” Sometimes they do. Usually the physics says otherwise. Put in your real windows, your real fuel, and your real quote — and see which road actually wins.</p>
+<div class="rule"></div>
+
+<div class="card"><h2>Presets</h2>
+<div id="presets"></div>
+</div>
+
+<div class="card"><h2>Your Windows &amp; Your Quote</h2><div class="grid">
+<label>Number of windows <input id="count" type="number" value="14" min="1"></label>
+<label>Replace-all quote ($) <input id="quote" type="number" value="16800" min="0"></label>
+<label>Current windows <select id="curType">
+<option value="1.0">Single pane (U 1.00)</option>
+<option value="0.5">Single + storm (U 0.50)</option>
+<option value="0.55" selected>Old double pane (U 0.55)</option>
+<option value="0.35">Double low-e, aging (U 0.35)</option>
+</select></label>
+<label>New windows <select id="newType">
+<option value="0.27" selected>New double low-e (U 0.27)</option>
+<option value="0.20">New triple pane (U 0.20)</option>
+<option value="0.30">New double, basic (U 0.30)</option>
+</select></label>
+<label>Failed / fogged / broken units <input id="failed" type="number" value="3" min="0"></label>
+<label>Repair &amp; seal cost per window ($) <input id="repairPer" type="number" value="120"></label>
+<label>Replace one failed unit ($) <input id="failedCost" type="number" value="650"></label>
+<label>Heating fuel <select id="fuel">
+<option value="gas" selected>Natural gas ($/therm)</option><option value="oil">Heating oil ($/gal)</option><option value="elec">Electric resistance ($/kWh)</option><option value="hp">Heat pump ($/kWh)</option><option value="propane">Propane ($/gal)</option>
+</select></label>
+<label>Fuel price <input id="fuelPrice" type="number" step="0.01" value="1.60"></label>
+<label>Heating degree-days / yr (HDD) <input id="hdd" type="number" value="5500"></label>
+<label>Years you will hold <input id="hold" type="number" value="10" min="1" max="30"></label>
+<label>Resale recovery of replace-all cost at sale (%) <input id="resalePct" type="number" value="55"></label>
+<label>Discount rate (%) <input id="disc" type="number" step="0.1" value="4"></label>
+<label>Draft / comfort value you put on new windows ($/yr) <input id="comfort" type="number" value="150"></label>
+</div>
+<p class="small muted">Glass area is modelled at 15 sq ft per window. Heat loss = U × area × HDD × 24. Fuel is converted at real heat content and typical efficiency (gas 100k BTU/therm at 85%, oil 138,500 BTU/gal at 82%, propane 91,500 at 85%, electric 3,412 BTU/kWh, heat pump COP 2.6). Fuel prices escalate 3%/yr. Repair &amp; seal is credited with a 12% cut in current window heat loss from stopping infiltration.</p>
+</div>
+
+<div class="card center"><h2>The Verdict</h2>
+<div class="seal" id="seal">—</div>
+<div class="hero-num" id="hero">—</div>
+<p id="verdictText" class="muted"></p>
+<div id="kv"></div>
+</div>
+
+<div class="card"><h2>Money Anatomy — NPV over your hold (lower cost wins)</h2>
+<div id="roads"></div>
+<div class="bar" id="bar"></div><p class="small muted" id="barLegend"></p>
+</div>
+
+<div class="card"><h2>Fuel-Price Sensitivity — Replace-All NPV advantage vs best alternative</h2>
+<table><thead><tr><th>Fuel price change</th><th>Energy saved / yr</th><th>Payback (yrs)</th><th>Replace-all wins?</th></tr></thead><tbody id="sens"></tbody></table>
+<p class="small muted" id="solver"></p>
+</div>
+
+<div class="card"><h2>Save &amp; Share</h2>
+<label>Case name <input id="caseName" placeholder="e.g. Grandmother house — 14 windows"></label>
+<div><button onclick="saveCase()">Save case</button><button class="ghost" onclick="copySummary()">Copy summary</button></div>
+<div id="saved"></div>
+</div>
+
+<p class="small muted center">Not a contractor quote and not energy advice for a specific house — a physics check on a sales pitch. Blower-door and utility-bill history beat any model, including this one.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const FUEL={gas:{btu:100000,eff:.85,unit:'therm'},oil:{btu:138500,eff:.82,unit:'gal'},elec:{btu:3412,eff:1,unit:'kWh'},hp:{btu:3412,eff:2.6,unit:'kWh'},propane:{btu:91500,eff:.85,unit:'gal'}};
+function n(id){return parseFloat($(id).value)||0}
+function money(x){return (x<0?'-$':'$')+Math.abs(Math.round(x)).toLocaleString()}
+function npvCost(upfront,annualSaving,hold,disc,extraAtEnd){let v=upfront;for(let y=1;y<=hold;y++){v-=annualSaving*Math.pow(1.03,y-1)/Math.pow(1+disc,y)}if(extraAtEnd)v-=extraAtEnd/Math.pow(1+disc,hold);return v}
+function calc(){
+ const count=n('count'),quote=n('quote'),Ucur=parseFloat($('curType').value),Unew=parseFloat($('newType').value),failed=Math.min(n('failed'),count),repairPer=n('repairPer'),failedCost=n('failedCost'),fuel=FUEL[$('fuel').value],price=n('fuelPrice'),hdd=n('hdd'),hold=Math.max(1,n('hold')),resalePct=n('resalePct')/100,disc=n('disc')/100,comfort=n('comfort');
+ const area=count*15;
+ const costPerBtu=price/(fuel.btu*fuel.eff); // $ per delivered BTU
+ const annualCost=u=>u*area*hdd*24*costPerBtu;
+ const curCost=annualCost(Ucur), newCost=annualCost(Unew);
+ const saveAll=curCost-newCost;
+ const saveRepair=curCost*0.12;
+ const frac=count?failed/count:0;
+ const saveFailed=(curCost-newCost)*frac + curCost*0.06; // failed units + sealing the rest lightly
+ // NPV as net cost (upfront - PV savings - resale)
+ const resale=quote*resalePct;
+ const npvAll=npvCost(quote,saveAll+comfort,hold,disc,resale);
+ const repairUp=repairPer*count;
+ const npvRepair=npvCost(repairUp,saveRepair,hold,disc,0);
+ const failedUp=failedCost*failed + repairPer*Math.max(0,count-failed)*0.5;
+ const npvFailed=npvCost(failedUp,saveFailed,hold,disc,0);
+ const roads=[{name:'Replace all',up:quote,save:saveAll+comfort,npv:npvAll},{name:'Repair & seal all',up:repairUp,save:saveRepair,npv:npvRepair},{name:'Replace only failed + seal rest',up:failedUp,save:saveFailed,npv:npvFailed}];
+ roads.sort((a,b)=>a.npv-b.npv);
+ const best=roads[0], allRoad=roads.find(r=>r.name==='Replace all');
+ const payback=saveAll+comfort>0?quote/(saveAll+comfort):Infinity;
+ let seal,txt;
+ const allWorst=allRoad.npv-best.npv>2500 && best.name!=='Replace all';
+ if(best.name==='Replace all' && payback<=hold) seal='REPLACE IT';
+ else if(allWorst && saveAll < quote*0.03) seal='SALES PITCH';
+ else if(best.name==='Repair & seal all') seal='REPAIR & SEAL';
+ else if(best.name==='Replace only failed + seal rest') seal='REPLACE THE FAILED ONLY';
+ else seal='CLOSE CALL';
+ if(Math.abs(allRoad.npv-best.npv)<=500 && best.name!=='Replace all') seal='CLOSE CALL';
+ $('seal').textContent=seal;
+ $('hero').textContent=money(best.npv)+' NPV';
+ txt=`Best road: ${best.name} — ${money(best.up)} upfront, saves about ${money(best.save)}/yr in energy${best.name==='Replace all'?' plus your comfort value':''}. Replace-all saves ${money(saveAll)}/yr in real energy (${money(curCost)}/yr now → ${money(newCost)}/yr new) and pays back in ${isFinite(payback)?payback.toFixed(1):'∞'} years against a ${hold}-year hold.`;
+ $('verdictText').textContent=txt;
+ $('kv').innerHTML=[['Current window heat cost / yr',money(curCost)],['New window heat cost / yr',money(newCost)],['Replace-all energy saving / yr',money(saveAll)],['Replace-all payback',isFinite(payback)?payback.toFixed(1)+' yrs':'Never'],['Resale credit at sale',money(resale)],['Break-even quote (replace-all ties best road)',money(breakevenQuote({count,quote,Ucur,Unew,failed,repairPer,failedCost,fuel,price,hdd,hold,resalePct,disc,comfort,bestNpv:best.name==='Replace all'?null:best.npv,saveAll}))]].map(([k,v])=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`).join('');
+ $('roads').innerHTML=roads.map((r,i)=>`<div class="kv"><span>${i===0?'★ ':''}${r.name} — upfront ${money(r.up)}, saves ${money(r.save)}/yr</span><b class="${i===0?'win':''}">${money(r.npv)} NPV cost</b></div>`).join('');
+ const tot=roads.reduce((s,r)=>s+Math.max(0,r.npv),0)||1; const cols=['#C9A227','#6E5A1F','#8A2E2E'];
+ $('bar').innerHTML=roads.map((r,i)=>`<div style="width:${Math.max(4,Math.max(0,r.npv)/tot*100)}%;background:${cols[i]}"></div>`).join('');
+ $('barLegend').textContent=roads.map((r,i)=>`${r.name}: ${money(r.npv)}`).join(' · ');
+ // sensitivity
+ let rows='';
+ [-0.4,-0.2,0,0.2,0.4,0.6].forEach(d=>{
+   const p2=price*(1+d); const cc=p2/(fuel.btu*fuel.eff); const s=(Ucur-Unew)*area*hdd*24*cc;
+   const np=npvCost(quote,s+comfort,hold,disc,resale); const pb=s+comfort>0?quote/(s+comfort):Infinity;
+   rows+=`<tr><td>${d>0?'+':''}${Math.round(d*100)}%</td><td>${money(s)}</td><td>${isFinite(pb)?pb.toFixed(1):'—'}</td><td>${np<=best.npv+ (best.name==='Replace all'?1e9:0)?(np<= (best.name==='Replace all'?np:best.npv)?'Yes':'No'):'No'}</td></tr>`;
+ });
+ $('sens').innerHTML=rows;
+ $('solver').textContent=`Break-even rule: replace-all only earns its keep when the quote falls to the solver number above, the fuel price roughly doubles, or the current panes are truly single-pane in a cold climate. Fogged seals and rot are condition problems — fix those units. Drafts are a sealing problem — fix those for hundreds, not tens of thousands.`;
+ return {seal,best,saveAll,payback};
+}
+function breakevenQuote(o){
+ if(o.bestNpv===null) return o.quote;
+ // NPV_all(q)= q - PV(save) - q*resalePct/(1+disc)^hold ; solve = bestNpv
+ let pvSave=0; for(let y=1;y<=o.hold;y++) pvSave+=(o.saveAll+o.comfort)*Math.pow(1.03,y-1)/Math.pow(1+o.disc,y);
+ const denom=1 - o.resalePct/Math.pow(1+o.disc,o.hold);
+ return Math.max(0,(o.bestNpv+pvSave)/denom);
+}
+const PRESETS={
+ 'The Grandmother House':{count:16,quote:19200,curType:'1.0',failed:2,fuelPrice:3.40,fuel:'oil',hdd:5800,hold:12},
+ 'The Sales Pitch':{count:12,quote:21400,curType:'0.35',failed:0,fuelPrice:1.60,fuel:'gas',hdd:4500,hold:7},
+ 'Fogged Doubles':{count:14,quote:16800,curType:'0.55',failed:6,fuelPrice:1.60,fuel:'gas',hdd:5500,hold:10},
+ 'Cold & Single-Pane':{count:18,quote:22500,curType:'1.0',failed:3,fuelPrice:0.28,fuel:'elec',hdd:7500,hold:15}
+};
+$('presets').innerHTML=Object.keys(PRESETS).map(k=>`<button class="ghost preset" onclick="applyPreset('${k}')">${k}</button>`).join('');
+function applyPreset(k){const p=PRESETS[k]; for(const key in p){const el=$(key); if(el) el.value=p[key];} calc();}
+function saveCase(){const name=$('caseName').value||'Untitled case'; const data={}; document.querySelectorAll('input,select').forEach(el=>{if(el.id)data[el.id]=el.value}); const all=JSON.parse(localStorage.getItem('windowVerdict')||'[]'); all.push({name,data}); localStorage.setItem('windowVerdict',JSON.stringify(all)); renderSaved();}
+function renderSaved(){const all=JSON.parse(localStorage.getItem('windowVerdict')||'[]'); $('saved').innerHTML=all.map((c,i)=>`<div class="kv"><span>${c.name}</span><button class="ghost" onclick="loadCase(${i})">Load</button></div>`).join('');}
+function loadCase(i){const all=JSON.parse(localStorage.getItem('windowVerdict')||'[]'); const d=all[i].data; for(const k in d){const el=$(k); if(el) el.value=d[k];} calc();}
+function copySummary(){const r=calc(); const t=`The Window Verdict: ${r.seal}. Best road: ${r.best.name} at ${money(r.best.npv)} NPV cost. Replace-all energy saving ${money(r.saveAll)}/yr, payback ${isFinite(r.payback)?r.payback.toFixed(1)+' yrs':'never'}.`; navigator.clipboard&&navigator.clipboard.writeText(t); alert('Summary copied.');}
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',calc));
+calc(); renderSaved();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script></body></html>
